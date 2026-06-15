@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Assistant</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#1a1a2e;color:white;display:flex;flex-direction:column;height:100vh}
+header{background:#4f46e5;padding:20px;text-align:center;font-size:1.5rem;font-weight:bold}
+#chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+.user{background:#4f46e5;padding:12px;border-radius:12px;align-self:flex-end;max-width:70%}
+.ai{background:#2d2d44;padding:12px;border-radius:12px;align-self:flex-start;max-width:70%}
+#bar{display:flex;padding:16px;gap:10px;background:#16213e}
+input{flex:1;padding:12px;border-radius:8px;border:none;font-size:1rem;background:#2d2d44;color:white}
+button{background:#4f46e5;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:1rem}
+</style>
+</head>
+<body>
+<header>🤖 My AI Assistant</header>
+<div id="chat">
+  <div class="ai">👋 Hello! I am your AI Assistant. How can I help you today?</div>
+</div>
+<div id="bar">
+  <input id="inp" placeholder="Ask me anything..." />
+  <button onclick="send()">Send</button>
+</div>
+<script>
+const chat=document.getElementById('chat');
+const inp=document.getElementById('inp');
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+
+async function send(){
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  addMsg('user',text);
+  const t=addMsg('ai','⏳ Thinking...');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:text}]})
+    });
+    const d=await r.json();
+    t.textContent=d.content?.[0]?.text||'No response';
+  }catch(e){
+    t.textContent='Error: '+e.message;
+  }
+}
+
+function addMsg(role,text){
+  const d=document.createElement('div');
+  d.className=role;
+  d.textContent=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+  return d;
+}
+</script>
+</body>
+</html>
